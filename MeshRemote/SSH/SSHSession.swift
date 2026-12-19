@@ -136,7 +136,7 @@ final class SSHSession {
                     await MainActor.run { [weak self] in
                         guard let self else { return }
                         if case .closed = self.state { return }
-                        self.state = .closed("The SSH session ended.")
+                        self.state = .closed("SSH 会话已结束。")
                     }
                     return
                 }
@@ -171,11 +171,11 @@ final class SSHSession {
         case "sshautoauth":
             sendAutoAuth()
         case "autherror":
-            state = .needsCredentials(keyPassOnly: false, error: "Authentication failed — check the username and password.")
+            state = .needsCredentials(keyPassOnly: false, error: "认证失败——请检查用户名和密码。")
         case "sessiontimeout":
-            state = .closed("The SSH connection timed out. Is SSH running on the device?")
+            state = .closed("SSH 连接超时。设备上是否运行了 SSH 服务？")
         case "sessionerror", "connectionerror":
-            state = .closed("The server could not reach the device over SSH.")
+            state = .closed("服务器无法通过 SSH 连接到设备。")
         default:
             break
         }

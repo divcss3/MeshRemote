@@ -25,12 +25,12 @@ enum MeshError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .badServerAddress: return "Invalid server address."
+        case .badServerAddress: return "服务器地址无效。"
         case .authFailed(let m): return m
-        case .credentialsRejected: return "Invalid username or password."
-        case .twoFactorRequired: return "This account requires a two-factor code."
-        case .notConnected: return "Not connected to the server."
-        case .timeout(let what): return "Timed out waiting for \(what)."
+        case .credentialsRejected: return "用户名或密码无效。"
+        case .twoFactorRequired: return "此账户需要双重验证码。"
+        case .notConnected: return "未连接到服务器。"
+        case .timeout(let what): return "等待\(what)超时。"
         case .relayFailed(let m): return m
         }
     }
@@ -279,10 +279,10 @@ final class MeshServerConnection {
         let msg = json["msg"] as? String ?? ""
         switch (cause, msg) {
         case (_, "tokenrequired"): return .twoFactorRequired
-        case ("noauth", "nokey"): return .authFailed("This server requires a URL access key. Add it in the server settings.")
-        case ("banned", _): return .authFailed("Too many attempts — this IP is temporarily banned by the server.")
-        case ("notools", _): return .authFailed("This account is not permitted to use API clients.")
-        case ("emailvalidation", _): return .authFailed("Verify the account email address before logging in.")
+        case ("noauth", "nokey"): return .authFailed("此服务器需要 URL 访问密钥。请在服务器设置中添加。")
+        case ("banned", _): return .authFailed("尝试次数过多——此 IP 已被服务器暂时封禁。")
+        case ("notools", _): return .authFailed("此账户无权使用 API 客户端。")
+        case ("emailvalidation", _): return .authFailed("请先验证账户邮箱地址再登录。")
         default: return .credentialsRejected
         }
     }
@@ -560,7 +560,7 @@ final class MeshServerConnection {
                 if let a = authCookie, let r = rCookie { return (a, r) }
                 try await Task.sleep(for: .milliseconds(100))
             }
-            throw MeshError.timeout("device credentials")
+            throw MeshError.timeout("设备凭据")
         }
         cookieFetch = fetch
         defer { if cookieFetch == fetch { cookieFetch = nil } }
@@ -602,7 +602,7 @@ final class MeshServerConnection {
         let deadline = ContinuousClock.now + timeout
         while state == .reconnecting || state == .connecting {
             guard ContinuousClock.now < deadline else {
-                throw MeshError.timeout("the server connection")
+                throw MeshError.timeout("服务器连接")
             }
             try await Task.sleep(for: .milliseconds(100))
         }
@@ -655,7 +655,7 @@ final class MeshServerConnection {
             }
         } catch {
             relay.close()
-            throw MeshError.timeout("the device to connect")
+            throw MeshError.timeout("设备连接")
         }
         // Optional options control frame (terminal), then the protocol number.
         if let options,
@@ -686,7 +686,7 @@ final class MeshServerConnection {
             try await relay.connect()
         } catch {
             relay.close()   // see openTunnelOnce: an unclosed socket is never freed
-            throw MeshError.relayFailed("Could not open an SSH session. Make sure SSH is enabled on the server (\"ssh\": true in the domain config).")
+            throw MeshError.relayFailed("无法打开 SSH 会话。请确认服务器已启用 SSH（域配置中的 \"ssh\": true）。")
         }
         return relay
     }

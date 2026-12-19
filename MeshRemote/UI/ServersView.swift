@@ -81,27 +81,27 @@ struct ServersView: View {
                 if !hasSeenOnboarding && app.profiles.isEmpty { showOnboarding = true }
                 autoConnectIfWanted()
             }
-            .alert("Connection Failed", isPresented: Binding(
+            .alert("连接失败", isPresented: Binding(
                 get: { connectError != nil },
                 set: { if !$0 { connectError = nil } }
             )) {
-                Button("OK") { connectError = nil }
+                Button("确定") { connectError = nil }
             } message: {
                 Text(connectError ?? "")
             }
-            .alert("Password for \(passwordPrompt?.username ?? "")", isPresented: Binding(
+            .alert("\(passwordPrompt?.username ?? "") 的密码", isPresented: Binding(
                 get: { passwordPrompt != nil },
                 set: { if !$0 { passwordPrompt = nil } }
             )) {
-                SecureField("Password", text: $promptedPassword)
-                Button("Connect") {
+                SecureField("密码", text: $promptedPassword)
+                Button("连接") {
                     if let profile = passwordPrompt {
                         connect(profile, password: promptedPassword)
                     }
                     promptedPassword = ""
                     passwordPrompt = nil
                 }
-                Button("Cancel", role: .cancel) {
+                Button("取消", role: .cancel) {
                     promptedPassword = ""
                     passwordPrompt = nil
                 }
@@ -112,7 +112,7 @@ struct ServersView: View {
     private var emptyState: some View {
         ContentUnavailableView {
             Label {
-                Text("No Servers")
+                Text("暂无服务器")
             } icon: {
                 Image("ServerGlyph")
                     .renderingMode(.template)
@@ -121,12 +121,12 @@ struct ServersView: View {
                     .frame(width: 44, height: 44)
             }
         } description: {
-            Text("Add your MeshCentral server to get started.")
+            Text("添加你的 MeshCentral 服务器以开始使用。")
         } actions: {
             Button {
                 showAddSheet = true
             } label: {
-                Text("Add Server")
+                Text("添加服务器")
                     .font(.headline)
                     .padding(.horizontal, 22)
                     .padding(.vertical, 6)
@@ -134,7 +134,7 @@ struct ServersView: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
 
-            Button("View Setup Guide") { showOnboarding = true }
+            Button("查看设置指南") { showOnboarding = true }
                 .font(.subheadline)
                 .padding(.top, 2)
         }
@@ -181,11 +181,11 @@ struct ServersView: View {
                 }
                 .disabled(connectingProfile != nil)
                 .swipeActions(edge: .trailing) {
-                    Button("Delete", systemImage: "trash", role: .destructive) {
+                    Button("删除", systemImage: "trash", role: .destructive) {
                         ProfileStore.delete(profile)
                         app.profiles.removeAll { $0.id == profile.id }
                     }
-                    Button("Edit", systemImage: "pencil") {
+                    Button("编辑", systemImage: "pencil") {
                         editingProfile = profile
                     }
                     .tint(.orange)
@@ -200,9 +200,9 @@ struct ServersView: View {
         case .password:
             return "\(profile.username) · \(profile.host)"
         case .sso:
-            return "SSO · \(profile.host)"
+            return "单点登录 · \(profile.host)"
         case .token:
-            return "Login token · \(profile.host)"
+            return "登录令牌 · \(profile.host)"
         }
     }
 
@@ -277,7 +277,7 @@ struct ServersView: View {
                 }
                 app.connection = connection
             } catch MeshError.twoFactorRequired {
-                connectError = "This account requires a two-factor code. Edit the server and enter a current code before connecting."
+                connectError = "此账户需要双重验证码。请编辑服务器并输入当前验证码后再连接。"
                 editingProfile = profile
             } catch {
                 // The server's own rejection message (bad password, account
@@ -339,7 +339,7 @@ struct ServersView: View {
                 case .token:
                     // A hand-entered token is the only credential here, so there's
                     // nothing to fall back to — send them to paste a fresh one.
-                    connectError = "This login token is no longer valid. Create a new one in MeshCentral and enter it here."
+                    connectError = "此登录令牌已失效。请在 MeshCentral 中创建新的令牌并在此输入。"
                     editingProfile = profile
                 }
             } catch {
@@ -382,8 +382,8 @@ struct ServerFormView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Name (optional)", text: $displayName)
-                    TextField("host.example.com[:port]", text: $host)
+                    TextField("名称（可选）", text: $displayName)
+                    TextField("host.example.com[:端口]", text: $host)
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -392,82 +392,82 @@ struct ServerFormView: View {
                         .onChange(of: hostFieldFocused) { _, focused in
                             if !focused { normalizeHostField() }
                         }
-                    TextField("Login key (optional)", text: $urlKey)
+                    TextField("登录密钥（可选）", text: $urlKey)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 } header: {
-                    Text("Server")
+                    Text("服务器")
                 } footer: {
-                    Text("You can paste a full server URL — MeshRemote keeps the address and pulls out the login key. For a MeshCentral domain other than the default, include its path (host.example.com/domain1). The login key is the ?key= value some servers require in the URL; leave it blank unless your server uses one.")
+                    Text("你可以直接粘贴完整的服务器 URL——MeshRemote 会保留地址并提取登录密钥。如果使用非默认的 MeshCentral 域，请包含其路径（host.example.com/domain1）。登录密钥是部分服务器在 URL 中要求的 ?key= 值；如果你的服务器不使用，请留空。")
                 }
 
                 Section {
-                    Picker("Sign-in method", selection: $authMethod) {
-                        Text("Password").tag(AuthMethod.password)
-                        Text("Single Sign-On").tag(AuthMethod.sso)
-                        Text("Login Token").tag(AuthMethod.token)
+                    Picker("登录方式", selection: $authMethod) {
+                        Text("密码").tag(AuthMethod.password)
+                        Text("单点登录").tag(AuthMethod.sso)
+                        Text("登录令牌").tag(AuthMethod.token)
                     }
                 } footer: {
                     switch authMethod {
                     case .password:
-                        Text("Use this for a local MeshCentral account with a username and password.")
+                        Text("适用于使用用户名和密码的本地 MeshCentral 账户。")
                     case .sso:
-                        Text("Use this if your MeshCentral account signs in through an external provider (Microsoft, Google, OIDC, SAML, etc.). You'll sign in through your server's web page.")
+                        Text("如果你的 MeshCentral 账户通过外部提供商（Microsoft、Google、OIDC、SAML 等）登录，请使用此项。你会通过服务器的网页完成登录。")
                     case .token:
-                        Text("Use this when your provider can't sign in inside the app. Most often a passkey-only provider. You'll need to create a token in MeshCentral's web interface and paste it here.")
+                        Text("当身份提供商无法在应用内完成登录时使用，最常见的是仅支持通行密钥的提供商。你需要先在 MeshCentral 网页界面中创建令牌，然后粘贴到这里。")
                     }
                 }
 
                 if authMethod == .password {
-                    Section("Account") {
-                        TextField("Username", text: $username)
+                    Section("账户") {
+                        TextField("用户名", text: $username)
                             .textContentType(.username)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                        SecureField("Password", text: $password)
+                        SecureField("密码", text: $password)
                             .textContentType(.password)
-                        TextField("Two-factor code (if required)", text: $twoFactorCode)
+                        TextField("双重验证码（如需要）", text: $twoFactorCode)
                             .keyboardType(.numberPad)
                     }
                     Section {
-                        Toggle("Save password", isOn: $savePassword)
+                        Toggle("保存密码", isOn: $savePassword)
                             .onChange(of: savePassword) { _, saves in
                                 if !saves && !staySignedIn { autoConnect = false }
                             }
-                        Toggle("Connect automatically on launch", isOn: $autoConnect)
+                        Toggle("启动时自动连接", isOn: $autoConnect)
                             .disabled(!savePassword && !staySignedIn)
-                        Toggle("Allow self-signed certificate", isOn: $allowSelfSigned)
+                        Toggle("允许自签名证书", isOn: $allowSelfSigned)
                     } footer: {
-                        Text("Passwords are stored in the iOS Keychain. Automatic connection requires a saved password or “Stay signed in,” and applies to one server at a time. Enable the certificate option only for servers you trust — most self-hosted MeshCentral servers use a self-signed certificate.")
+                        Text("密码保存在 iOS 钥匙串中。自动连接需要保存密码或开启“保持登录”，并且一次只能应用于一台服务器。请仅对你信任的服务器开启证书选项——大多数自建 MeshCentral 服务器都使用自签名证书。")
                     }
 
                     Section {
-                        Toggle("Stay signed in on this device", isOn: $staySignedIn)
+                        Toggle("在此设备上保持登录", isOn: $staySignedIn)
                     } footer: {
-                        Text("Skips the password and two-factor code on future connections. After you sign in once, MeshRemote creates a login token on your MeshCentral account and uses it instead. You can revoke it anytime in the MeshCentral web interface under My Account → Security → Login Tokens.")
+                        Text("以后连接时会跳过密码和双重验证码。登录一次后，MeshRemote 会在你的 MeshCentral 账户上创建一个登录令牌并使用它。你可以随时在 MeshCentral 网页界面的“我的账户 → 安全 → 登录令牌”中撤销。")
                     }
                 } else {
                     if authMethod == .token {
                         Section {
-                            TextField("Token username (~t:…)", text: $tokenUser)
+                            TextField("令牌用户名（~t:…）", text: $tokenUser)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
-                            SecureField("Token password", text: $tokenPass)
+                            SecureField("令牌密码", text: $tokenPass)
                                 .textInputAutocapitalization(.never)
                         } header: {
-                            Text("Token")
+                            Text("令牌")
                         } footer: {
-                            Text("Sign in to your MeshCentral server in a web browser, then go to My Account → Security → Login Tokens and add one. It gives you a username and a password — enter both here. The password is only shown once.")
+                            Text("请先在网页浏览器中登录你的 MeshCentral 服务器，然后进入“我的账户 → 安全 → 登录令牌”并添加一个令牌。它会给你一个用户名和一个密码——将两者都填在这里。密码只显示一次。")
                         }
                     }
 
                     Section {
-                        Toggle("Connect automatically on launch", isOn: $autoConnect)
-                        Toggle("Allow self-signed certificate", isOn: $allowSelfSigned)
+                        Toggle("启动时自动连接", isOn: $autoConnect)
+                        Toggle("允许自签名证书", isOn: $allowSelfSigned)
                     } footer: {
                         Text(authMethod == .token
-                             ? "The token is stored in the iOS Keychain and doesn't expire unless you set an expiry. Revoke it anytime from the same page in MeshCentral."
-                             : "Your session is stored securely in the iOS Keychain after you sign in. If it expires, you'll be asked to sign in again.")
+                             ? "令牌保存在 iOS 钥匙串中，除非你设置了过期时间，否则不会过期。你可以随时在 MeshCentral 的同一页面中撤销。"
+                             : "登录后，你的会话会安全地保存在 iOS 钥匙串中。如果会话过期，系统会要求你重新登录。")
                     }
                 }
 
@@ -479,23 +479,23 @@ struct ServerFormView: View {
                     }
                 }
             }
-            .navigationTitle(existing == nil ? "Add Server" : "Edit Server")
+            .navigationTitle(existing == nil ? "添加服务器" : "编辑服务器")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("取消") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if connecting {
                         ProgressView()
                     } else if authMethod == .sso {
-                        Button("Sign In") { pendingSSOProfile = buildProfile() }
+                        Button("登录") { pendingSSOProfile = buildProfile() }
                             .disabled(host.isEmpty)
                     } else if authMethod == .token {
-                        Button("Connect") { connectAndSaveToken() }
+                        Button("连接") { connectAndSaveToken() }
                             .disabled(host.isEmpty || tokenUser.isEmpty || tokenPass.isEmpty)
                     } else {
-                        Button("Connect") { connectAndSave() }
+                        Button("连接") { connectAndSave() }
                             .disabled(host.isEmpty || username.isEmpty || password.isEmpty)
                     }
                 }
@@ -646,7 +646,7 @@ struct ServerFormView: View {
                 app.connection = connection
                 dismiss()
             } catch {
-                connectError = "Signed in, but couldn't open a session. Please try again."
+                connectError = "已登录，但无法打开会话。请重试。"
             }
         }
     }

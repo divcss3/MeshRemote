@@ -247,7 +247,7 @@ struct DesktopView: View {
 
                 switch session.state {
                 case .connecting:
-                    ConnectingOverlay(label: "Connecting to \(node.name)…")
+                    ConnectingOverlay(label: "正在连接 \(node.name)…")
                 case .closed(let message):
                     SessionEndedOverlay(message: message,
                                         onReconnect: {
@@ -264,7 +264,7 @@ struct DesktopView: View {
                                      onCancel: { dismiss() })
             } else {
                 // Asking the agent who's signed in, before there's a session to show.
-                ConnectingOverlay(label: "Connecting to \(node.name)…")
+                ConnectingOverlay(label: "正在连接 \(node.name)…")
             }
         }
         .navigationTitle(node.name)
@@ -369,7 +369,7 @@ struct DesktopView: View {
 
             Menu {
                 if let session {
-                    Picker("Quality", selection: Binding(
+                    Picker("画质", selection: Binding(
                         get: { session.quality },
                         set: { session.quality = $0 }
                     )) {
@@ -379,7 +379,7 @@ struct DesktopView: View {
                     }
 
                     if session.displays.count > 1 {
-                        Menu("Display") {
+                        Menu("显示器") {
                             ForEach(session.displays, id: \.self) { display in
                                 Button {
                                     session.selectDisplay(display)
@@ -395,15 +395,15 @@ struct DesktopView: View {
                     }
 
                     if node.offersSessionChoice {
-                        Button("Switch User", systemImage: "person.2") {
+                        Button("切换用户", systemImage: "person.2") {
                             switchUser()
                         }
                     }
 
-                    Button("Refresh", systemImage: "arrow.clockwise") {
+                    Button("刷新", systemImage: "arrow.clockwise") {
                         session.requestRefresh()
                     }
-                    Button("Fit to Screen", systemImage: "arrow.down.right.and.arrow.up.left") {
+                    Button("适应屏幕", systemImage: "arrow.down.right.and.arrow.up.left") {
                         // canvas.bounds is the framebuffer size regardless of zoom.
                         if let scrollView = bridge.scrollView, let canvas = bridge.canvas, canvas.bounds.width > 0 {
                             let fit = min(scrollView.bounds.width / canvas.bounds.width,
@@ -422,7 +422,7 @@ struct DesktopView: View {
     }
 
     private func displayName(_ display: Int) -> String {
-        display == 0xFFFF ? "All Displays" : "Display \(display)"
+        display == 0xFFFF ? "所有显示器" : "显示器 \(display)"
     }
 }
 
@@ -525,17 +525,17 @@ struct SessionEndedOverlay: View {
             Image(systemName: "bolt.slash.fill")
                 .font(.system(size: 34))
                 .foregroundStyle(.secondary)
-            Text(message ?? "Session ended.")
+            Text(message ?? "会话已结束。")
                 .font(.callout)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.primary)
             if let onReconnect {
-                Button("Reconnect", action: onReconnect)
+                Button("重新连接", action: onReconnect)
                     .buttonStyle(.borderedProminent)
-                Button("Close", action: onDismiss)
+                Button("关闭", action: onDismiss)
                     .font(.subheadline)
             } else {
-                Button("Close", action: onDismiss)
+                Button("关闭", action: onDismiss)
                     .buttonStyle(.borderedProminent)
             }
         }
@@ -557,9 +557,9 @@ struct SessionPickerOverlay: View {
             Image(systemName: "person.2.fill")
                 .font(.system(size: 30))
                 .foregroundStyle(.secondary)
-            Text("Choose a session")
+            Text("选择会话")
                 .font(.headline)
-            Text("Several users are signed in to this device.")
+            Text("此设备上有多个用户已登录。")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -572,7 +572,7 @@ struct SessionPickerOverlay: View {
                                 .font(.title3)
                                 .frame(width: 28)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(session.account ?? "No one signed in")
+                                Text(session.account ?? "无人登录")
                                     .font(.callout.weight(.semibold))
                                     .foregroundStyle(.primary)
                                 Text([session.state, session.station].compactMap { $0 }.joined(separator: " · "))
@@ -592,7 +592,7 @@ struct SessionPickerOverlay: View {
                 }
             }
 
-            Button("Cancel", action: onCancel)
+            Button("取消", action: onCancel)
                 .font(.subheadline)
         }
         .padding(24)

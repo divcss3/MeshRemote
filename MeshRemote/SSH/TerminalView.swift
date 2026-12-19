@@ -77,7 +77,7 @@ struct AgentTerminalView: View {
 
                 switch session.state {
                 case .connecting:
-                    ConnectingOverlay(label: "Opening terminal on \(node.name)…")
+                    ConnectingOverlay(label: "正在 \(node.name) 上打开终端…")
                 case .closed(let message):
                     SessionEndedOverlay(message: message,
                                         onReconnect: { restart() },
@@ -96,7 +96,7 @@ struct AgentTerminalView: View {
                 }
             }
         }
-        .navigationTitle("Terminal — \(node.name)")
+        .navigationTitle("终端 — \(node.name)")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.visible, for: .navigationBar)
         .task(id: attempt) {

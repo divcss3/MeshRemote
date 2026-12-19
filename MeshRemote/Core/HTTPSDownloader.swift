@@ -53,7 +53,7 @@ final class HTTPSDownloader: NSObject, URLSessionDownloadDelegate, @unchecked Se
                     didFinishDownloadingTo location: URL) {
         if let http = downloadTask.response as? HTTPURLResponse, http.statusCode != 200 {
             continuation?.resume(throwing: MeshError.relayFailed(
-                "The server refused the download (HTTP \(http.statusCode))."))
+                "服务器拒绝下载（HTTP \(http.statusCode)）。"))
             continuation = nil
             return
         }

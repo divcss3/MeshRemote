@@ -11,21 +11,21 @@ enum ConnectionAdvice {
             case .authFailed(let message):
                 return message
             case .credentialsRejected:
-                return "Invalid username or password."
+                return "用户名或密码无效。"
             case .twoFactorRequired:
-                return "This account requires a two-factor code. Edit the server and enter a current code before connecting."
+                return "此账户需要双重验证码。请在编辑服务器时输入当前验证码后再连接。"
             case .badServerAddress:
-                return "That server address isn't valid. Use the form host.example.com or host.example.com:8443."
+                return "服务器地址无效。请使用 host.example.com 或 host.example.com:8443 的形式。"
             case .timeout(let what):
-                return "Timed out waiting for \(what). The server may be busy or unreachable from this network."
+                return "等待\(what)超时。服务器可能繁忙，或当前网络无法到达服务器。"
             case .relayFailed(let message):
                 return message
             case .notConnected:
-                return "The connection dropped before it finished. Please try again."
+                return "连接在完成前已断开，请重试。"
             }
         }
 
-        let host = profile.host.isEmpty ? "the server" : profile.host
+        let host = profile.host.isEmpty ? "服务器" : profile.host
         let nsError = error as NSError
         guard nsError.domain == NSURLErrorDomain else { return error.localizedDescription }
 
@@ -36,20 +36,20 @@ enum ConnectionAdvice {
              NSURLErrorServerCertificateNotYetValid,
              NSURLErrorSecureConnectionFailed:
             return profile.allowSelfSigned
-                ? "The server's certificate was rejected. Check that the address you entered matches the one on the certificate."
-                : "The server's certificate isn't trusted. If this is your own server using a self-signed certificate, edit the server and turn on “Allow self-signed certificate.”"
+                ? "服务器证书被拒绝。请检查输入的地址与证书上的地址是否一致。"
+                : "服务器证书不受信任。如果这是你自建的、使用自签名证书的服务器，请编辑服务器并开启“允许自签名证书”。"
         case NSURLErrorCannotFindHost:
-            return "Couldn't find \(host). Check the address for typos."
+            return "找不到 \(host)。请检查地址是否有拼写错误。"
         case NSURLErrorCannotConnectToHost:
-            return "Couldn't reach \(host). Check the port, and that the server is running and reachable from this network."
+            return "无法连接到 \(host)。请检查端口、服务器是否正在运行，以及当前网络是否能到达该服务器。"
         case NSURLErrorTimedOut:
-            return "\(host) didn't respond. If the server is only reachable on your home network, join that network or connect to your VPN first."
+            return "\(host) 没有响应。如果该服务器只能在家用网络访问，请先加入该网络或连接 VPN。"
         case NSURLErrorNotConnectedToInternet:
-            return "This device isn't connected to the internet."
+            return "此设备未连接互联网。"
         case NSURLErrorNetworkConnectionLost:
-            return "The network connection was lost. Please try again."
+            return "网络连接已断开，请重试。"
         case NSURLErrorBadURL, NSURLErrorUnsupportedURL:
-            return "That server address isn't valid. Use the form host.example.com or host.example.com:8443."
+            return "服务器地址无效。请使用 host.example.com 或 host.example.com:8443 的形式。"
         default:
             return error.localizedDescription
         }

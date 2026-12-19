@@ -124,7 +124,7 @@ final class TerminalSession {
                     await MainActor.run { [weak self] in
                         guard let self else { return }
                         if case .closed = self.state { return }
-                        self.state = .closed("The terminal session ended.")
+                        self.state = .closed("终端会话已结束。")
                     }
                     return
                 }

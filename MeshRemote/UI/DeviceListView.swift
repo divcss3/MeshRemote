@@ -18,14 +18,14 @@ struct DeviceListView: View {
         NavigationStack {
             Group {
                 if connection.meshes.isEmpty && connection.nodes.isEmpty {
-                    ProgressView("Loading devices…")
+                    ProgressView("正在加载设备…")
                 } else {
                     deviceList
                 }
             }
-            .navigationTitle("Devices")
+            .navigationTitle("设备")
             .toolbar { toolbarContent }
-            .searchable(text: $searchText, prompt: "Search devices")
+            .searchable(text: $searchText, prompt: "搜索设备")
             .refreshable { await connection.refreshDeviceList() }
             .navigationDestination(for: MeshNode.self) { node in
                 DeviceDetailView(connection: connection, nodeId: node.id)
@@ -85,7 +85,7 @@ struct DeviceListView: View {
             summaryHeader
 
             if !favorites.isEmpty {
-                groupSection(id: "favorites", title: "Favorites",
+                groupSection(id: "favorites", title: "收藏",
                              icon: "star.fill", nodes: favorites, searching: searching)
             }
 
@@ -97,7 +97,7 @@ struct DeviceListView: View {
             }
 
             if !ungroupedNodes.isEmpty {
-                groupSection(id: "other", title: "Other Devices",
+                groupSection(id: "other", title: "其他设备",
                              nodes: ungroupedNodes, searching: searching)
             }
         }
@@ -164,7 +164,7 @@ struct DeviceListView: View {
         return Button {
             withAnimation { prefs.toggleFavorite(node.id) }
         } label: {
-            Label(isFavorite ? "Remove Favorite" : "Add to Favorites",
+            Label(isFavorite ? "取消收藏" : "添加到收藏",
                   systemImage: isFavorite ? "star.slash" : "star")
         }
         .tint(.yellow)
@@ -176,11 +176,11 @@ struct DeviceListView: View {
         let relay = all.filter { !$0.isOnline && connection.isLocalDevice($0) }.count
         return Section {
             HStack(spacing: 16) {
-                StatBadge(count: online, label: "Online", color: .green)
+                StatBadge(count: online, label: "在线", color: .green)
                 if relay > 0 {
-                    StatBadge(count: relay, label: "Relay", color: .teal)
+                    StatBadge(count: relay, label: "中继", color: .teal)
                 }
-                StatBadge(count: all.count - online - relay, label: "Offline", color: .secondary)
+                StatBadge(count: all.count - online - relay, label: "离线", color: .secondary)
                 Spacer()
                 Text(connection.profile.displayName.isEmpty
                      ? connection.profile.host
@@ -197,17 +197,17 @@ struct DeviceListView: View {
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
-                Toggle("Show Offline Devices", isOn: $showOfflineDevices)
+                Toggle("显示离线设备", isOn: $showOfflineDevices)
                 if !prefs.collapsedGroups.isEmpty {
-                    Button("Expand All Groups", systemImage: "chevron.down") {
+                    Button("展开所有分组", systemImage: "chevron.down") {
                         withAnimation { prefs.expandAll() }
                     }
                 }
                 Divider()
-                Button("About MeshRemote", systemImage: "info.circle") {
+                Button("关于 MeshRemote", systemImage: "info.circle") {
                     showAbout = true
                 }
-                Button("Sign Out", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                Button("退出登录", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                     app.signOut()
                 }
             } label: {
@@ -262,13 +262,13 @@ struct DeviceRow: View {
                     .lineLimit(1)
                 HStack(spacing: 4) {
                     if isLocal, !node.isOnline {
-                        Text(node.host.flatMap { "\($0) · via relay" } ?? "via relay")
+                        Text(node.host.flatMap { "\($0) · 经中继" } ?? "经中继")
                     } else if let os = node.osDescription, !os.isEmpty {
                         Text(os)
                     } else if let host = node.host {
                         Text(host)
                     } else {
-                        Text(node.isOnline ? "Online" : "Offline")
+                        Text(node.isOnline ? "在线" : "离线")
                     }
                 }
                 .font(.caption)
@@ -310,7 +310,7 @@ struct ReconnectingBanner: View {
         HStack(spacing: 10) {
             ProgressView()
                 .controlSize(.small)
-            Text("Reconnecting…")
+            Text("正在重新连接…")
                 .font(.footnote)
             Spacer()
         }
@@ -330,9 +330,9 @@ struct DisconnectedBanner: View {
                 .font(.footnote)
                 .lineLimit(2)
             Spacer()
-            Button("Retry", action: onRetry)
+            Button("重试", action: onRetry)
                 .font(.footnote.weight(.semibold))
-            Button("Sign Out", action: onSignOut)
+            Button("退出登录", action: onSignOut)
                 .font(.footnote.weight(.semibold))
         }
         .bottomBanner()

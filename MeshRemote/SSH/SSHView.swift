@@ -93,7 +93,7 @@ struct SSHView: View {
                 switch session.state {
                 case .connecting, .authenticating:
                     ConnectingOverlay(label: session.state == .connecting
-                                      ? "Connecting to \(node.name)…" : "Signing in…")
+                                      ? "正在连接 \(node.name)…" : "正在登录…")
                 case .closed(let message):
                     SessionEndedOverlay(message: message,
                                         onReconnect: {
@@ -146,37 +146,37 @@ struct SSHView: View {
                 }
                 if keyPassOnly {
                     Section {
-                        SecureField("Key passphrase", text: $keyPassphrase)
+                        SecureField("密钥口令", text: $keyPassphrase)
                             .textContentType(.password)
                     } header: {
-                        Text("SSH Key for \(node.name)")
+                        Text("\(node.name) 的 SSH 密钥")
                     } footer: {
-                        Text("This device has a stored SSH private key. Enter its passphrase to unlock it.")
+                        Text("此设备已保存 SSH 私钥。请输入口令以解锁。")
                     }
                 } else {
-                    Section("SSH Login for \(node.name)") {
-                        TextField("Username", text: $username)
+                    Section("\(node.name) 的 SSH 登录") {
+                        TextField("用户名", text: $username)
                             .textContentType(.username)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
-                        SecureField("Password", text: $password)
+                        SecureField("密码", text: $password)
                             .textContentType(.password)
                     }
                     Section {
-                        Toggle("Remember on server", isOn: $rememberCredentials)
+                        Toggle("在服务器上记住", isOn: $rememberCredentials)
                     } footer: {
-                        Text("Stores these credentials on the MeshCentral server for future sessions.")
+                        Text("将这些凭据保存在 MeshCentral 服务器上，供以后会话使用。")
                     }
                 }
             }
-            .navigationTitle("SSH Sign In")
+            .navigationTitle("SSH 登录")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("取消") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Connect") {
+                    Button("连接") {
                         if keyPassOnly {
                             session?.submitKeyPassphrase(keyPassphrase)
                         } else {

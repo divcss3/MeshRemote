@@ -36,28 +36,28 @@ struct FilesView: View {
             await newSession.start()
         }
         .onDisappear { session?.stop() }
-        .alert("New Folder", isPresented: $showNewFolderPrompt) {
-            TextField("Folder name", text: $newFolderName)
-            Button("Create") {
+        .alert("新建文件夹", isPresented: $showNewFolderPrompt) {
+            TextField("文件夹名称", text: $newFolderName)
+            Button("创建") {
                 let name = newFolderName.trimmingCharacters(in: .whitespaces)
                 guard !name.isEmpty else { return }
                 Task { await session?.makeDirectory(named: name) }
                 newFolderName = ""
             }
-            Button("Cancel", role: .cancel) { newFolderName = "" }
+            Button("取消", role: .cancel) { newFolderName = "" }
         }
-        .alert("Rename", isPresented: Binding(
+        .alert("重命名", isPresented: Binding(
             get: { renameTarget != nil },
             set: { if !$0 { renameTarget = nil } }
         )) {
-            TextField("Name", text: $renameText)
-            Button("Rename") {
+            TextField("名称", text: $renameText)
+            Button("重命名") {
                 if let target = renameTarget, !renameText.isEmpty {
                     Task { await session?.rename(target, to: renameText) }
                 }
                 renameTarget = nil
             }
-            Button("Cancel", role: .cancel) { renameTarget = nil }
+            Button("取消", role: .cancel) { renameTarget = nil }
         }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.item]) { result in
             guard case .success(let url) = result, let session else { return }
@@ -72,11 +72,11 @@ struct FilesView: View {
         )) { item in
             ShareSheet(url: item.url)
         }
-        .alert("Transfer Failed", isPresented: Binding(
+        .alert("传输失败", isPresented: Binding(
             get: { transferError != nil },
             set: { if !$0 { transferError = nil } }
         )) {
-            Button("OK") { transferError = nil }
+            Button("确定") { transferError = nil }
         } message: {
             Text(transferError ?? "")
         }
@@ -87,7 +87,7 @@ struct FilesView: View {
         ZStack {
             switch session.state {
             case .connecting:
-                ProgressView("Connecting to \(node.name)…")
+                ProgressView("正在连接 \(node.name)…")
             case .closed(let message):
                 SessionEndedOverlay(message: message,
                                     onReconnect: {
@@ -115,7 +115,7 @@ struct FilesView: View {
                 Button {
                     Task { await session.goUp() }
                 } label: {
-                    Label("Back", systemImage: "arrow.turn.left.up")
+                    Label("返回", systemImage: "arrow.turn.left.up")
                         .foregroundStyle(Color.accentColor)
                 }
             }
@@ -134,7 +134,7 @@ struct FilesView: View {
             if session.isLoading {
                 ProgressView()
             } else if session.entries.isEmpty && session.lastError == nil {
-                ContentUnavailableView("Empty Folder", systemImage: "folder")
+                ContentUnavailableView("空文件夹", systemImage: "folder")
             }
         }
         .refreshable {
@@ -169,7 +169,7 @@ struct FilesView: View {
                         if entry.kind == .file {
                             Text(ByteCountFormatter.string(fromByteCount: entry.size, countStyle: .file))
                         } else if entry.kind == .drive, let free = entry.freeBytes {
-                            Text("\(ByteCountFormatter.string(fromByteCount: free, countStyle: .file)) free")
+                            Text("\(ByteCountFormatter.string(fromByteCount: free, countStyle: .file)) 可用")
                         }
                         if let date = entry.modified {
                             Text(date, style: .date)
@@ -193,11 +193,11 @@ struct FilesView: View {
                 // Deliberately NOT role: .destructive — that makes the List
                 // pre-animate the row's removal before we've confirmed,
                 // causing a visible flicker when the row snaps back.
-                Button("Delete", systemImage: "trash") {
+                Button("删除", systemImage: "trash") {
                     deleteTarget = entry
                 }
                 .tint(.red)
-                Button("Rename", systemImage: "pencil") {
+                Button("重命名", systemImage: "pencil") {
                     renameTarget = entry
                     renameText = entry.name
                 }
@@ -209,16 +209,16 @@ struct FilesView: View {
             set: { if !$0 { deleteTarget = nil } }
         )) {
             VStack(spacing: 16) {
-                Text("Delete \(entry.name)?")
+                Text("删除 \(entry.name)？")
                     .font(.callout.weight(.semibold))
                     .multilineTextAlignment(.center)
-                Button("Delete", role: .destructive) {
+                Button("删除", role: .destructive) {
                     deleteTarget = nil
                     Task { await session.delete(entry, recursive: entry.kind == .directory) }
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.red)
-                Button("Cancel") { deleteTarget = nil }
+                Button("取消") { deleteTarget = nil }
                     .foregroundStyle(.secondary)
             }
             .padding(22)
@@ -252,13 +252,13 @@ struct FilesView: View {
     private var toolbarContent: some ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {
             Menu {
-                Button("Upload File", systemImage: "square.and.arrow.up") {
+                Button("上传文件", systemImage: "square.and.arrow.up") {
                     showImporter = true
                 }
-                Button("New Folder", systemImage: "folder.badge.plus") {
+                Button("新建文件夹", systemImage: "folder.badge.plus") {
                     showNewFolderPrompt = true
                 }
-                Button("Refresh", systemImage: "arrow.clockwise") {
+                Button("刷新", systemImage: "arrow.clockwise") {
                     Task { await session?.list() }
                 }
             } label: {
@@ -297,10 +297,10 @@ struct TransferOverlay: View {
                 .lineLimit(1)
             ProgressView(value: progress.fraction)
                 .frame(width: 200)
-            Text("\(ByteCountFormatter.string(fromByteCount: progress.transferred, countStyle: .file)) of \(ByteCountFormatter.string(fromByteCount: progress.total, countStyle: .file))")
+            Text("\(ByteCountFormatter.string(fromByteCount: progress.transferred, countStyle: .file)) / \(ByteCountFormatter.string(fromByteCount: progress.total, countStyle: .file))")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Button("Cancel", role: .cancel, action: onCancel)
+            Button("取消", role: .cancel, action: onCancel)
                 .buttonStyle(.bordered)
         }
         .padding(24)

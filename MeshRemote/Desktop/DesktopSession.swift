@@ -44,9 +44,9 @@ enum KeyAction: UInt8 {
 }
 
 enum DesktopQuality: String, CaseIterable, Identifiable {
-    case low = "Low"
-    case balanced = "Balanced"
-    case high = "High"
+    case low = "低"
+    case balanced = "均衡"
+    case high = "高"
 
     var id: String { rawValue }
 
@@ -299,7 +299,7 @@ final class DesktopSession {
                     await MainActor.run { [weak self] in
                         guard let self else { return }
                         if case .closed = self.state { return }
-                        self.state = .closed("The desktop session ended.")
+                        self.state = .closed("远程桌面会话已结束。")
                     }
                     return
                 }

@@ -24,32 +24,32 @@ struct OnboardingPage: Identifiable {
         OnboardingPage(
             imageName: "OnboardWelcome",
             symbol: "macbook.and.iphone",
-            title: "Welcome to MeshRemote",
-            message: "Manage the devices on your MeshCentral server — remote desktop, terminal, SSH, files and power control, all from your iPhone or iPad."
+            title: "欢迎使用 MeshRemote",
+            message: "管理你 MeshCentral 服务器上的设备——远程桌面、终端、SSH、文件和电源控制，全部都能在 iPhone 或 iPad 上完成。"
         ),
         OnboardingPage(
             imageName: "OnboardAddServer",
             symbol: "plus.circle",
-            title: "Add Your Server",
-            message: "MeshRemote connects to a MeshCentral server that you run. Tap + on the Servers screen, then enter its address, like mesh.example.com."
+            title: "添加服务器",
+            message: "MeshRemote 会连接到你自己运行的 MeshCentral 服务器。在服务器页面点击 +，然后输入地址，例如 mesh.example.com。"
         ),
         OnboardingPage(
             imageName: "OnboardSignIn",
             symbol: "person.badge.key",
-            title: "Choose How You Sign In",
-            message: "Pick Password for a local MeshCentral account, or Single Sign-On if your account uses an external provider. Add a two-factor code if your server asks for one."
+            title: "选择登录方式",
+            message: "本地 MeshCentral 账户请选择“密码”，使用外部身份提供商的账户请选择“单点登录”。如果服务器要求双重验证，请填写验证码。"
         ),
         OnboardingPage(
             imageName: "OnboardStaySignedIn",
             symbol: "checkmark.shield",
-            title: "Stay Signed In",
-            message: "Turn this on to skip the password and two-factor code next time. Credentials are kept in the iOS Keychain, and you can revoke access anytime from MeshCentral."
+            title: "保持登录",
+            message: "开启后，下次无需再输入密码和双重验证码。凭据保存在 iOS 钥匙串中，你可以随时在 MeshCentral 中撤销访问权限。"
         ),
         OnboardingPage(
             imageName: "OnboardDevices",
             symbol: "display",
-            title: "You're Ready",
-            message: "Your devices appear as soon as you connect. Tap any device to open remote desktop, a terminal, SSH, its files, or to send a power command."
+            title: "准备就绪",
+            message: "连接后设备会立即显示出来。点击任意设备即可打开远程桌面、终端、SSH、文件，或发送电源命令。"
         )
     ]
 }
@@ -86,7 +86,7 @@ struct OnboardingView: View {
     private var header: some View {
         HStack {
             Spacer()
-            Button("Skip") { finish() }
+            Button("跳过") { finish() }
                 .font(.body.weight(.medium))
                 .foregroundStyle(.secondary)
         }
@@ -151,7 +151,7 @@ struct OnboardingView: View {
                     withAnimation { selection += 1 }
                 }
             } label: {
-                Text(isLastPage ? "Get Started" : "Next")
+                Text(isLastPage ? "开始使用" : "下一步")
                     .font(.body.weight(.semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 4)

@@ -28,23 +28,23 @@ struct SSOLoginView: View {
                     }
                     .ignoresSafeArea(edges: .bottom)
                 } else {
-                    ContentUnavailableView("Invalid Server Address", systemImage: "exclamationmark.triangle")
+                    ContentUnavailableView("服务器地址无效", systemImage: "exclamationmark.triangle")
                 }
 
                 if checking {
                     VStack(spacing: 10) {
                         ProgressView()
-                        Text("Signing in…").font(.caption).foregroundStyle(.secondary)
+                        Text("正在登录…").font(.caption).foregroundStyle(.secondary)
                     }
                     .padding(20)
                     .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
                 }
             }
-            .navigationTitle("Sign In")
+            .navigationTitle("登录")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("取消") { dismiss() }
                 }
             }
         }

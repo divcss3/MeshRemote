@@ -111,7 +111,7 @@ final class FilesSession {
     }
 
     var displayPath: String {
-        pathComponents.isEmpty ? (isWindows ? "This PC" : "/") : pathComponents.joined(separator: "/")
+        pathComponents.isEmpty ? (isWindows ? "此电脑" : "/") : pathComponents.joined(separator: "/")
     }
 
     func start() async {
@@ -212,7 +212,7 @@ final class FilesSession {
     /// local temporary URL. This is what the web UI uses too — the relay
     /// download protocol is capped by the agent at one 16 KB chunk per round trip.
     func download(_ entry: FileEntry) async throws -> URL {
-        guard transfer == nil else { throw MeshError.relayFailed("Another transfer is in progress.") }
+        guard transfer == nil else { throw MeshError.relayFailed("已有另一个传输正在进行。") }
         let cookies = try await connection.relayCookies()
         // Ids look like "node/<domain>/<hash>" — the domain segment is EMPTY on
         // default-domain servers ("node//hash"), so empty parts must be kept.
@@ -285,7 +285,7 @@ final class FilesSession {
     // MARK: - Upload
 
     func upload(fileURL: URL) async throws {
-        guard transfer == nil else { throw MeshError.relayFailed("Another transfer is in progress.") }
+        guard transfer == nil else { throw MeshError.relayFailed("已有另一个传输正在进行。") }
         let accessing = fileURL.startAccessingSecurityScopedResource()
         defer { if accessing { fileURL.stopAccessingSecurityScopedResource() } }
 
@@ -359,11 +359,11 @@ final class FilesSession {
                     await MainActor.run { [weak self] in
                         guard let self else { return }
                         // Release an in-flight upload so its overlay doesn't hang.
-                        self.uploadContinuation?.resume(throwing: MeshError.relayFailed("The connection dropped during the transfer."))
+                        self.uploadContinuation?.resume(throwing: MeshError.relayFailed("传输过程中连接断开。"))
                         self.uploadContinuation = nil
                         self.transfer = nil
                         if case .closed = self.state { return }
-                        self.state = .closed("The file session ended.")
+                        self.state = .closed("文件会话已结束。")
                     }
                     return
                 }
@@ -393,7 +393,7 @@ final class FilesSession {
             uploadContinuation?.resume()
             uploadContinuation = nil
         case "uploaderror":
-            uploadContinuation?.resume(throwing: MeshError.relayFailed("The device could not write the file."))
+            uploadContinuation?.resume(throwing: MeshError.relayFailed("设备无法写入文件。"))
             uploadContinuation = nil
         case "refresh":
             Task { await list() }
@@ -410,7 +410,7 @@ final class FilesSession {
         if let reqid = json["reqid"] as? Int, let latest = latestListReqId, reqid != latest { return }
         isLoading = false
         guard let dir = json["dir"] as? [[String: Any]] else {
-            lastError = "This folder can't be read."
+            lastError = "无法读取此文件夹。"
             entries = []
             return
         }

@@ -53,7 +53,7 @@ struct MeshNode: Identifiable, Hashable {
         guard let id = json["_id"] as? String else { return nil }
         self.id = id
         self.meshId = meshId
-        self.name = json["name"] as? String ?? "Unknown"
+        self.name = json["name"] as? String ?? "未知"
         self.realName = json["rname"] as? String
         self.host = json["host"] as? String
         self.icon = json["icon"] as? Int ?? 1

@@ -13,11 +13,11 @@ enum WSError: Error, LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notConnected: return "Not connected."
+        case .notConnected: return "未连接。"
         case .closed(_, let reason):
-            if let reason, !reason.isEmpty { return "Connection closed: \(reason)" }
-            return "Connection closed."
-        case .httpError(let code): return "Server returned HTTP \(code)."
+            if let reason, !reason.isEmpty { return "连接已关闭：\(reason)" }
+            return "连接已关闭。"
+        case .httpError(let code): return "服务器返回 HTTP \(code)。"
         }
     }
 }

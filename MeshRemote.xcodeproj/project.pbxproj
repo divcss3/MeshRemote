@@ -150,11 +150,12 @@
 				};
 			};
 			buildConfigurationList = AA0000000000000000000051 /* Build configuration list for PBXProject "MeshRemote" */;
-			developmentRegion = en;
+			developmentRegion = "zh-Hans";
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
+				"zh-Hans",
 			);
 			mainGroup = AA0000000000000000000030;
 			minimizedProjectReferenceProxies = 1;
@@ -338,7 +339,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MeshRemote/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MeshRemote;
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "MeshRemote connects to your MeshCentral server, which may be on your local network.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "MeshRemote 会连接你的 MeshCentral 服务器，该服务器可能位于本地网络中。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -371,7 +372,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = MeshRemote/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MeshRemote;
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "MeshRemote connects to your MeshCentral server, which may be on your local network.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "MeshRemote 会连接你的 MeshCentral 服务器，该服务器可能位于本地网络中。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

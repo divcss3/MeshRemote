@@ -70,8 +70,7 @@ final class ControlChannelTests: XCTestCase {
             XCTFail("Login should have failed")
         } catch {
             if case .failed(let message) = connection.state {
-                XCTAssertTrue(message.lowercased().contains("invalid")
-                              || message.lowercased().contains("password"),
+                XCTAssertTrue(message.contains("无效") || message.contains("密码"),
                               "Unexpected error message: \(message)")
             } else {
                 XCTFail("Expected failed state, got \(connection.state)")

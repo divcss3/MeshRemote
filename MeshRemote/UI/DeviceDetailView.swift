@@ -15,10 +15,10 @@ struct DeviceDetailView: View {
             if let node {
                 content(node)
             } else {
-                ContentUnavailableView("Device Removed", systemImage: "questionmark.circle")
+                ContentUnavailableView("设备已移除", systemImage: "questionmark.circle")
             }
         }
-        .navigationTitle(node?.name ?? "Device")
+        .navigationTitle(node?.name ?? "设备")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -32,7 +32,7 @@ struct DeviceDetailView: View {
                     .listRowBackground(Color.clear)
             }
 
-            Section("Remote Control") {
+            Section("远程控制") {
                 // Remote desktop and files need an agent on the device. Relay
                 // (agentless) devices can only do SSH, so those rows are hidden
                 // for them rather than shown permanently disabled.
@@ -40,8 +40,8 @@ struct DeviceDetailView: View {
                     NavigationLink {
                         DesktopView(connection: connection, node: node)
                     } label: {
-                        ActionRow(icon: "ActionDesktop", title: "Remote Desktop",
-                                  subtitle: "View and control the screen")
+                        ActionRow(icon: "ActionDesktop", title: "远程桌面",
+                                  subtitle: "查看并控制屏幕")
                     }
                     .disabled(!node.hasAgent)
                 }
@@ -52,8 +52,8 @@ struct DeviceDetailView: View {
                     NavigationLink {
                         AgentTerminalView(connection: connection, node: node)
                     } label: {
-                        ActionRow(icon: "ActionTerminal", title: "Terminal",
-                                  subtitle: "Command shell via the agent")
+                        ActionRow(icon: "ActionTerminal", title: "终端",
+                                  subtitle: "通过代理运行命令终端")
                     }
                     .disabled(!node.hasAgent)
                 }
@@ -62,7 +62,7 @@ struct DeviceDetailView: View {
                     SSHView(connection: connection, node: node)
                 } label: {
                     ActionRow(icon: "ActionSSH", title: "SSH",
-                              subtitle: "Terminal over SSH (port \(node.sshPort ?? 22))")
+                              subtitle: "通过 SSH 连接终端（端口 \(node.sshPort ?? 22)）")
                 }
                 .disabled(!node.isOnline && !isLocal)
 
@@ -70,8 +70,8 @@ struct DeviceDetailView: View {
                     NavigationLink {
                         FilesView(connection: connection, node: node)
                     } label: {
-                        ActionRow(icon: "ActionFiles", title: "Files",
-                                  subtitle: "Browse, upload and download")
+                        ActionRow(icon: "ActionFiles", title: "文件",
+                                  subtitle: "浏览、上传和下载")
                     }
                     .disabled(!node.hasAgent)
                 }
@@ -82,33 +82,33 @@ struct DeviceDetailView: View {
             // agent reports. Relay (agentless) devices support none of it, so the
             // whole section is hidden for them.
             if !isLocal {
-                Section("Power") {
-                    PowerActionButton(icon: "ActionWake", title: "Wake", subtitle: "Send Wake-on-LAN",
+                Section("电源") {
+                    PowerActionButton(icon: "ActionWake", title: "唤醒", subtitle: "发送 Wake-on-LAN 唤醒包",
                                       requiresConfirm: false) {
-                        await run("Wake-on-LAN packet sent.") {
+                        await run("已发送 Wake-on-LAN 唤醒包。") {
                             try await connection.wake(nodeId: node.id)
                         }
                     }
 
-                    PowerActionButton(icon: "ActionRestart", title: "Restart",
-                                      confirmTitle: "Restart \(node.name)?", confirmLabel: "Restart") {
-                        await run("Restart command sent to \(node.name).") {
+                    PowerActionButton(icon: "ActionRestart", title: "重启",
+                                      confirmTitle: "重启 \(node.name)？", confirmLabel: "重启") {
+                        await run("已向 \(node.name) 发送重启命令。") {
                             try await connection.powerAction(nodeId: node.id, action: .reboot)
                         }
                     }
                     .disabled(!node.hasAgent)
 
-                    PowerActionButton(icon: "ActionSleep", title: "Sleep",
-                                      confirmTitle: "Put \(node.name) to sleep?", confirmLabel: "Sleep") {
-                        await run("Sleep command sent to \(node.name).") {
+                    PowerActionButton(icon: "ActionSleep", title: "睡眠",
+                                      confirmTitle: "让 \(node.name) 进入睡眠？", confirmLabel: "睡眠") {
+                        await run("已向 \(node.name) 发送睡眠命令。") {
                             try await connection.powerAction(nodeId: node.id, action: .sleep)
                         }
                     }
                     .disabled(!node.hasAgent)
 
-                    PowerActionButton(icon: "ActionPower", title: "Power Off", destructive: true,
-                                      confirmTitle: "Power off \(node.name)?", confirmLabel: "Power Off") {
-                        await run("Power-off command sent to \(node.name).") {
+                    PowerActionButton(icon: "ActionPower", title: "关机", destructive: true,
+                                      confirmTitle: "关闭 \(node.name)？", confirmLabel: "关机") {
+                        await run("已向 \(node.name) 发送关机命令。") {
                             try await connection.powerAction(nodeId: node.id, action: .powerOff)
                         }
                     }
@@ -119,11 +119,11 @@ struct DeviceDetailView: View {
             detailsSection(node)
         }
         .listStyle(.insetGrouped)
-        .alert(actionFailed ? "Command Failed" : "Done", isPresented: Binding(
+        .alert(actionFailed ? "命令失败" : "完成", isPresented: Binding(
             get: { actionFeedback != nil },
             set: { if !$0 { actionFeedback = nil } }
         )) {
-            Button("OK") { actionFeedback = nil }
+            Button("确定") { actionFeedback = nil }
         } message: {
             Text(actionFeedback ?? "")
         }
@@ -138,13 +138,13 @@ struct DeviceDetailView: View {
             actionFeedback = successMessage
         } catch {
             actionFailed = true
-            actionFeedback = "The command couldn't be sent — the connection may have dropped. Pull to refresh the device list and try again."
+            actionFeedback = "无法发送命令——连接可能已断开。请下拉刷新设备列表后重试。"
         }
     }
 
     private func headerCard(_ node: MeshNode) -> some View {
         let isLocal = connection.isLocalDevice(node)
-        let statusText = node.isOnline ? "Online" : (isLocal ? "Via Relay" : "Offline")
+        let statusText = node.isOnline ? "在线" : (isLocal ? "经中继" : "离线")
         let statusColor: Color = node.isOnline ? .green : (isLocal ? .teal : .secondary)
         return VStack(spacing: 10) {
             ZStack(alignment: .bottomTrailing) {
@@ -181,27 +181,27 @@ struct DeviceDetailView: View {
 
     @ViewBuilder
     private func detailsSection(_ node: MeshNode) -> some View {
-        Section("Details") {
+        Section("详情") {
             if let group = connection.meshes.first(where: { $0.id == node.meshId }) {
-                DetailRow(label: "Group", value: group.name)
+                DetailRow(label: "分组", value: group.name)
             }
             let host = node.host?.trimmingCharacters(in: .whitespaces) ?? ""
             let ip = node.ip?.trimmingCharacters(in: .whitespaces) ?? ""
             if !host.isEmpty {
-                DetailRow(label: "Address", value: host)
+                DetailRow(label: "地址", value: host)
             }
             // Only show IP separately when it adds information beyond the address.
             if !ip.isEmpty, ip != host {
-                DetailRow(label: "IP Address", value: ip)
+                DetailRow(label: "IP 地址", value: ip)
             }
             if !node.users.isEmpty {
-                DetailRow(label: "Signed In", value: node.users.joined(separator: ", "))
+                DetailRow(label: "已登录用户", value: node.users.joined(separator: ", "))
             }
             if let desc = node.desc, !desc.isEmpty {
-                DetailRow(label: "Notes", value: desc)
+                DetailRow(label: "备注", value: desc)
             }
             if !node.tags.isEmpty {
-                DetailRow(label: "Tags", value: node.tags.joined(separator: ", "))
+                DetailRow(label: "标签", value: node.tags.joined(separator: ", "))
             }
         }
     }
@@ -243,7 +243,7 @@ struct PowerActionButton: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(destructive ? .red : .accentColor)
-                Button("Cancel") { showConfirm = false }
+                Button("取消") { showConfirm = false }
                     .foregroundStyle(.secondary)
             }
             .padding(22)
