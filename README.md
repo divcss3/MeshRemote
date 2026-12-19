@@ -38,6 +38,9 @@ terminal uses [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm).
 
 - **From the App Store** — [MeshRemote on the App Store](https://apps.apple.com/us/app/meshremote/id6794005665).
   This is the easiest way to install and keeps the app updated automatically.
+- **Unsigned IPA** — download the latest build from
+  [Releases](https://github.com/divcss3/MeshRemote/releases/tag/latest), built automatically by
+  GitHub Actions on every push to `main`.
 - **Build it yourself** — see Build Requirements above.
 
 ## First launch: 

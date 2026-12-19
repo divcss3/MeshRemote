@@ -1,0 +1,65 @@
+name: Build iOS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 构建步骤只用只读令牌；发布 Release 才需要写权限。
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 构建不需要推回仓库，别把令牌留在 .git/config 里。
+          persist-credentials: false
+
+      - name: Show Xcode Version
+        run: xcodebuild -version
+
+      # SwiftTerm 的 Metal 渲染器需要 Metal 工具链，Xcode 26+ 可能要单独下载。
+      - name: Ensure Metal Toolchain
+        run: |
+          if ! xcrun -sdk iphoneos metal --version >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+
+      - name: Build & Package Unsigned IPA
+        run: |
+          xcodebuild build \
+            -project MeshRemote.xcodeproj \
+            -scheme MeshRemote \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+          mkdir -p dist/Payload
+          cp -R build/Build/Products/Release-iphoneos/MeshRemote.app dist/Payload/
+          (cd dist && zip -qry ../MeshRemote-unsigned.ipa Payload)
+          ls -lh MeshRemote-unsigned.ipa
+
+      - name: Publish IPA to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="latest"
+          NOTE="Commit: ${GITHUB_SHA::7} | Time: $(date -u '+%Y-%m-%d %H:%M UTC')"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" MeshRemote-unsigned.ipa --clobber
+            gh release edit "$TAG" --notes "$NOTE"
+          else
+            gh release create "$TAG" MeshRemote-unsigned.ipa \
+              --target "$GITHUB_SHA" \
+              --title "MeshRemote iOS (Latest)" \
+              --notes "$NOTE"
+          fi
